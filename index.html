@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agenda Personal & Planificador Offline</title>
+  <!-- Aquí enlazamos tu hoja de estilos -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- CABECERA -->
+  <header>
+    <div class="header-container">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+            <path d="M9 16l2 2 4-4"></path>
+          </svg>
+        </div>
+        <div class="brand-title">
+          <h1>Agenda Personal</h1>
+          <p id="currentDateDisplay">Planificador Offline</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-primary" id="btnNewTask">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          Nueva Actividad
+        </button>
+
+        <button type="button" class="btn" id="btnManageCategories" title="Crear, editar, dar de baja o eliminar categorías y proyectos">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+          Categorías y Proyectos
+        </button>
+
+        <button type="button" class="btn" id="btnOpenBackup" title="Guardar o cargar respaldo en otro dispositivo">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          Respaldo / Transferir
+        </button>
+
+        <button type="button" class="btn btn-icon" id="btnNotifToggle" title="Activar notificaciones y sonido">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+        </button>
+
+        <button type="button" class="btn btn-icon" id="btnThemeToggle" title="Cambiar modo claro / oscuro">
+          <svg id="themeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="main-container">
+
+    <!-- PANEL SUPERIOR DE RECORDATORIOS Y ALERTAS -->
+    <section class="reminders-banner" id="remindersBanner" aria-label="Panel de recordatorios">
+      <div class="reminders-header">
+        <div class="reminders-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          <span>Centro de Recordatorios</span>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem;">
+          <div class="reminder-pills" id="reminderPills"></div>
+          <button type="button" class="btn" id="btnToggleWeeklyDrawer" style="padding:0.35rem 0.75rem; font-size:0.8rem;">
+            📆 Ver resumen semanal
+          </button>
+        </div>
+      </div>
+      <div class="weekly-drawer" id="weeklyDrawer"></div>
+      <div class="next-up-strip" id="nextUpStrip"></div>
+    </section>
+
+    <!-- ÁREA DE TRABAJO: CALENDARIO + LISTA DE ACTIVIDADES -->
+    <div class="workspace-grid">
+
+      <!-- COLUMNA IZQUIERDA: CALENDARIO MENSUAL INTERACTIVO -->
+      <aside class="card calendar-card">
+        <div class="card-header">
+          <div class="calendar-nav">
+            <button type="button" class="btn btn-icon" id="btnPrevMonth" aria-label="Mes anterior">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+            <span class="calendar-month-label" id="calMonthLabel">Mes Año</span>
+            <div style="display:flex; gap:4px;">
+              <button type="button" class="btn" id="btnGoToday" style="padding:0.35rem 0.6rem; font-size:0.78rem;">Hoy</button>
+              <button type="button" class="btn btn-icon" id="btnNextMonth" aria-label="Mes siguiente">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="calendar-weekdays">
+            <div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div>
+          </div>
+          <div class="calendar-days" id="calendarGrid"></div>
+
+          <div class="calendar-legend">
+            <span class="legend-item"><span class="dot dot-overdue"></span> Atrasada</span>
+            <span class="legend-item"><span class="dot dot-pending"></span> Pendiente</span>
+            <span class="legend-item"><span class="dot dot-done"></span> Completada</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- COLUMNA DERECHA: LISTA FILTRABLE Y BÚSQUEDA -->
+      <section class="card">
+        <div class="controls-bar">
+          <div class="search-row">
+            <div class="search-input-wrap">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="text" id="searchInput" class="input-control" placeholder="Buscar por título, proyecto o descripción..." />
+            </div>
+
+            <select id="categoryFilter" class="input-control" style="width:auto; min-width:165px;" aria-label="Filtrar por categoría o proyecto">
+              <option value="ALL">Todas las categorías / proyectos</option>
+            </select>
+
+            <select id="subcategoryFilter" class="input-control" style="width:auto; min-width:155px; display:none;" aria-label="Filtrar por subcategoría">
+              <option value="ALL">Todas las subcategorías</option>
+            </select>
+          </div>
+
+          <div class="projects-quick-bar" id="projectsQuickBar"></div>
+
+          <div class="filter-tabs" id="filterTabs">
+            <button type="button" class="tab-btn active" data-filter="ALL">Todas</button>
+            <button type="button" class="tab-btn" data-filter="TODAY">Hoy</button>
+            <button type="button" class="tab-btn" data-filter="WEEK">Esta Semana (7d)</button>
+            <button type="button" class="tab-btn" data-filter="OVERDUE">Atrasadas</button>
+            <button type="button" class="tab-btn" data-filter="PENDING">Pendientes</button>
+            <button type="button" class="tab-btn" data-filter="COMPLETED">Completadas</button>
+            <button type="button" class="tab-btn" data-filter="DATE" id="tabSelectedDate" style="display:none;">Día seleccionado</button>
+          </div>
+        </div>
+
+        <div class="tasks-list" id="tasksList"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- MODAL 1: CREAR / EDITAR ACTIVIDAD -->
+  <div class="modal-backdrop" id="taskModal" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="taskModalTitle">Nueva Actividad</h2>
+        <button type="button" class="btn btn-icon" id="btnCloseTaskModal" aria-label="Cerrar">&times;</button>
+      </div>
+      <form id="taskForm">
+        <div class="modal-body">
+          <input type="hidden" id="taskId" />
+
+          <div class="form-group">
+            <label for="taskTitle">Título de la actividad *</label>
+            <input type="text" id="taskTitle" class="input-control" required placeholder="Ej. Entregar proyecto / Estudiar para parcial..." />
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="taskDate">Fecha *</label>
+              <input type="date" id="taskDate" class="input-control" required />
+            </div>
+            <div class="form-group">
+              <label for="taskTime">Hora *</label>
+              <input type="time" id="taskTime" class="input-control" required />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="taskCategory">Categoría o Proyecto</label>
+              <select id="taskCategory" class="input-control"></select>
+            </div>
+            <div class="form-group" id="taskSubcategoryGroup">
+              <label for="taskSubcategory">Subcategoría / Unidad</label>
+              <select id="taskSubcategory" class="input-control">
+                <option value="">-- Sin subcategoría --</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="taskPriority">Prioridad</label>
+              <select id="taskPriority" class="input-control">
+                <option value="Alta">Alta</option>
+                <option value="Media" selected>Media</option>
+                <option value="Baja">Baja</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="taskStatus">Estado</label>
+              <select id="taskStatus" class="input-control">
+                <option value="Pendiente">Pendiente</option>
+                <option value="Completada">Completada</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="taskDescription">Descripción o notas adicionales</label>
+            <textarea id="taskDescription" class="input-control" rows="3" placeholder="Detalles, requisitos, enlaces o notas..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" id="btnCancelTask">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar Actividad</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: RESPALDO, PORTABILIDAD Y EXPORTACIÓN -->
+  <div class="modal-backdrop" id="backupModal" role="dialog" aria-modal="true" aria-labelledby="backupModalTitle">
+    <div class="modal-box" style="max-width:580px;">
+      <div class="modal-header">
+        <h2 id="backupModalTitle">Respaldo y Cambio de Dispositivo</h2>
+        <button type="button" class="btn btn-icon" id="btnCloseBackupModal" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="modal-body">
+
+        <div class="backup-section">
+          <h4>1. Respaldar en Carpeta Seleccionada (Recomendado)</h4>
+          <p>Elige una carpeta específica de tu dispositivo para guardar directamente el archivo <code>respaldo_agenda_personal.json</code>.</p>
+
+          <div class="folder-status-box" id="folderStatusBox">
+            <div><strong>Carpeta destino:</strong> <span id="selectedFolderName">Ninguna carpeta seleccionada</span></div>
+            <div><strong>Último respaldo en carpeta:</strong> <span id="lastFolderBackupTime">Sin realizar aún</span></div>
+          </div>
+
+          <div class="backup-btn-group">
+            <button type="button" class="btn btn-primary" id="btnSelectFolder">📁 Seleccionar Carpeta Destino</button>
+            <button type="button" class="btn btn-success" id="btnSaveToFolder" disabled>💾 Guardar Ahora en Carpeta</button>
+          </div>
+
+          <label style="display:flex; align-items:center; gap:0.5rem; font-size:0.84rem; cursor:pointer; margin-top:0.2rem;">
+            <input type="checkbox" id="chkAutoBackupFolder" style="width:16px; height:16px; accent-color:var(--primary);" />
+            <span>Auto-respaldar en la carpeta seleccionada cada vez que guarde o modifique una actividad</span>
+          </label>
+        </div>
+
+        <div class="backup-section">
+          <h4>2. Descarga Directa / Guardar Como (.JSON)</h4>
+          <p>Alternativa universal compatible con todos los navegadores y teléfonos para descargar una copia con la fecha de hoy.</p>
+          <div class="backup-btn-group">
+            <button type="button" class="btn" id="btnSaveAsJSON">Guardar como... (.json)</button>
+            <button type="button" class="btn" id="btnExportJSON">Descargar copia rápida (.json)</button>
+          </div>
+        </div>
+
+        <div class="backup-section">
+          <h4>3. Abrir respaldo desde otro dispositivo (.JSON)</h4>
+          <p>Carga un archivo de respaldo guardado previamente (incluye categorías, proyectos, subcategorías y actividades).</p>
+          <div class="form-group">
+            <select id="importMode" class="input-control">
+              <option value="merge">Fusionar (mantener actuales y agregar/actualizar sin duplicar)</option>
+              <option value="replace">Reemplazar todo (borrar actuales y cargar solo el archivo)</option>
+            </select>
+          </div>
+          <div class="backup-btn-group">
+            <label class="btn btn-success" style="cursor:pointer;">
+              📂 Seleccionar archivo .json
+              <input type="file" id="fileImportJSON" accept=".json,application/json" style="display:none;" />
+            </label>
+          </div>
+        </div>
+
+        <div class="backup-section">
+          <h4>4. Reportes y Mantenimiento</h4>
+          <div class="backup-btn-group">
+            <button type="button" class="btn" id="btnExportCSV">Descargar Excel (.csv)</button>
+            <button type="button" class="btn" id="btnPrintPDF">Imprimir / Guardar PDF</button>
+            <button type="button" class="btn btn-danger" id="btnClearExamples">Limpiar datos de ejemplo</button>
+          </div>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="btnDoneBackup">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: GESTOR DE CATEGORÍAS, PROYECTOS Y SUBCATEGORÍAS -->
+  <div class="modal-backdrop" id="categoriesModal" role="dialog" aria-modal="true" aria-labelledby="categoriesModalTitle">
+    <div class="modal-box" style="max-width:660px;">
+      <div class="modal-header">
+        <h2 id="categoriesModalTitle">Gestor de Categorías y Proyectos</h2>
+        <button type="button" class="btn btn-icon" id="btnCloseCategoriesModal" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="modal-body">
+
+        <form id="newCategoryForm" class="backup-section">
+          <h4>Crear Nueva Categoría o Proyecto</h4>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="newCatName">Nombre *</label>
+              <input type="text" id="newCatName" class="input-control" required placeholder="Ej. Proyecto Universidad..." />
+            </div>
+            <div class="form-group">
+              <label for="newCatType">Tipo</label>
+              <select id="newCatType" class="input-control">
+                <option value="Proyecto">Proyecto (con subcategorías/etapas)</option>
+                <option value="Categoría">Categoría general</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="newCatIcon">Ícono / Etiqueta</label>
+              <select id="newCatIcon" class="input-control">
+                <option value="📁">📁 Carpeta / Proyecto</option>
+                <option value="🎓">🎓 Universidad / Clases</option>
+                <option value="📚">📚 Estudio / Lecturas</option>
+                <option value="📝">📝 Tareas / Exámenes</option>
+                <option value="🏠">🏠 Personal / Hogar</option>
+                <option value="🚨">🚨 Urgente / Prioritario</option>
+                <option value="💻">💻 Programación / Código</option>
+                <option value="🛠️">🛠️ Mantenimiento / Técnico</option>
+                <option value="🎮">🎮 Gaming / Hobbies</option>
+                <option value="💼">💼 Trabajo / Oficina</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="newCatColor">Color identificador</label>
+              <input type="color" id="newCatColor" class="input-control" value="#2563eb" style="height:38px; padding:3px; cursor:pointer;" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="newCatSubcategories">Subcategorías iniciales (opcional, separadas por coma)</label>
+            <input type="text" id="newCatSubcategories" class="input-control" placeholder="Ej. Unidad I, Unidad II, Laboratorios" />
+          </div>
+          <div>
+            <button type="submit" class="btn btn-primary">+ Agregar Categoría / Proyecto</button>
+          </div>
+        </form>
+
+        <div style="display:flex; flex-direction:column; gap:0.75rem;" id="categoriesManagerList"></div>
+
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="btnDoneCategories">Listo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONFIRMACIÓN PERSONALIZADO -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true">
+    <div class="modal-box" style="max-width:440px;">
+      <div class="modal-header">
+        <h2 id="confirmTitle">Confirmar acción</h2>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" style="font-size:0.92rem; color:var(--text-muted);"></p>
+        <div id="confirmExtraOptions" style="display:none; flex-direction:column; gap:0.5rem;"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="btnConfirmCancel">Cancelar</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmOk">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENEDOR DE NOTIFICACIONES TOAST -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Aquí enlazamos tu lógica JavaScript -->
+  <script src="app.js"></script>
+</body>
+</html>
