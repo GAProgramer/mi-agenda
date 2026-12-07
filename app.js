@@ -11,6 +11,26 @@
   const THEME_KEY = "agenda_personal_tema_v1";
   const BACKUP_META_KEY = "agenda_personal_respaldo_meta_v1";
 
+  // ==========================================================================
+  // CONEXIÓN A FIREBASE (FIRESTORE)
+  // ==========================================================================
+  const firebaseConfig = {
+    apiKey: "AIzaSyCW3RHpnXj74yKHDXGvu80fC9H212KcRUw",
+    authDomain: "agenda-personal-64b43.firebaseapp.com",
+    projectId: "agenda-personal-64b43",
+    storageBucket: "agenda-personal-64b43.firebasestorage.app",
+    messagingSenderId: "620934517581",
+    appId: "1:620934517581:web:b1858429894c4c4d58dd04"
+  };
+
+  let db = null;
+  let isSyncingFromCloud = false;
+
+  if (typeof firebase !== "undefined" && firebaseConfig.apiKey) {
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.firestore();
+  }
+
   // Lista exacta de tus 10 íconos personalizados
   const AVAILABLE_ICONS = ["📁", "🎓", "📚", "📝", "🏠", "🚨", "💻", "🛠️", "🎮", "💼"];
 
@@ -177,6 +197,42 @@
     if (triggerFolderBackup && state.autoBackupToFolder && state.directoryHandle) {
       writeBackupToDirectory(true);
     }
+
+    // Sincronizar con Firebase
+    if (db && !isSyncingFromCloud) {
+      db.collection("agenda").doc("datos_personales").set({
+        tasks: state.tasks,
+        categories: state.categories,
+        updatedAt: new Date().toISOString()
+      }).catch(err => {
+        console.error("Error sincronizando con Firebase:", err);
+        showToast("Guardado local ok, pero sin conexión a la nube.", "warning");
+      });
+    }
+  }
+
+  function initFirebaseSync() {
+    if (!db) return;
+    db.collection("agenda").doc("datos_personales").onSnapshot((doc) => {
+      if (doc.exists) {
+        const data = doc.data();
+        isSyncingFromCloud = true;
+        if (Array.isArray(data.categories) && data.categories.length > 0) {
+          state.categories = data.categories;
+        }
+        if (Array.isArray(data.tasks)) {
+          state.tasks = data.tasks.map(t => migrateTaskCategory(t));
+        }
+        saveAllData(false); // Actualiza la memoria local sin crear bucle
+        renderAll();
+        isSyncingFromCloud = false;
+      } else {
+        // Si la nube está vacía la primera vez, sube tus datos actuales
+        saveAllData(false);
+      }
+    }, (err) => {
+      console.error("Error conectando con Firebase:", err);
+    });
   }
 
   function loadCategories() {
@@ -1667,6 +1723,7 @@
     });
 
     renderAll();
+    initFirebaseSync();
     checkRealTimeReminders();
     setInterval(checkRealTimeReminders, 30000);
   }
